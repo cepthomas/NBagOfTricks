@@ -94,7 +94,7 @@ namespace Ephemera.NBagOfTricks.PNUT
         }
 
         /// <summary>
-        /// Run selected cases.
+        /// Run selected cases. TODO warn about invalid which names.
         /// </summary>
         /// <param name="which">List of test suites to run - if suite name starts with which.</param>
         public void RunSuites(string[] which)

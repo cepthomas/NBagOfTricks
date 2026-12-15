@@ -108,11 +108,11 @@ namespace Ephemera.NBagOfTricks
         /// <summary>
         /// Remap a value to new coordinates.
         /// </summary>
-        /// <param name="val"></param>
-        /// <param name="start1"></param>
-        /// <param name="stop1"></param>
-        /// <param name="start2"></param>
-        /// <param name="stop2"></param>
+        /// <param name="val">To remap</param>
+        /// <param name="start1">Inclusive</param>
+        /// <param name="stop1">Range</param>
+        /// <param name="start2">Inclusive</param>
+        /// <param name="stop2">Range</param>
         /// <returns></returns>
         public static float Map(float val, float start1, float stop1, float start2, float stop2)
         {
@@ -122,11 +122,11 @@ namespace Ephemera.NBagOfTricks
         /// <summary>
         /// Remap a value to new coordinates.
         /// </summary>
-        /// <param name="val"></param>
-        /// <param name="start1"></param>
-        /// <param name="stop1"></param>
-        /// <param name="start2"></param>
-        /// <param name="stop2"></param>
+        /// <param name="val">To remap</param>
+        /// <param name="start1">Inclusive</param>
+        /// <param name="stop1">Range</param>
+        /// <param name="start2">Inclusive</param>
+        /// <param name="stop2">Range</param>
         /// <returns></returns>
         public static double Map(double val, double start1, double stop1, double start2, double stop2)
         {
@@ -136,11 +136,11 @@ namespace Ephemera.NBagOfTricks
         /// <summary>
         /// Remap a value to new coordinates.
         /// </summary>
-        /// <param name="val"></param>
-        /// <param name="start1"></param>
-        /// <param name="stop1"></param>
-        /// <param name="start2"></param>
-        /// <param name="stop2"></param>
+        /// <param name="val">To remap</param>
+        /// <param name="start1">Inclusive</param>
+        /// <param name="stop1">Range</param>
+        /// <param name="start2">Inclusive</param>
+        /// <param name="stop2">Range</param>
         /// <returns></returns>
         public static int Map(int val, int start1, int stop1, int start2, int stop2)
         {
@@ -232,9 +232,9 @@ namespace Ephemera.NBagOfTricks
         /// <summary>
         /// Bounds limits a value.
         /// </summary>
-        /// <param name="val"></param>
-        /// <param name="min"></param>
-        /// <param name="max"></param>
+        /// <param name="val">To constrain</param>
+        /// <param name="min">Inclusive</param>
+        /// <param name="max">Exclusive</param>
         /// <returns></returns>
         public static double Constrain(double val, double min, double max)
         {
@@ -246,9 +246,9 @@ namespace Ephemera.NBagOfTricks
         /// <summary>
         /// Bounds limits a value.
         /// </summary>
-        /// <param name="val"></param>
-        /// <param name="min"></param>
-        /// <param name="max"></param>
+        /// <param name="val">To constrain</param>
+        /// <param name="min">Inclusive</param>
+        /// <param name="max">Exclusive</param>
         /// <returns></returns>
         public static int Constrain(int val, int min, int max)
         {
