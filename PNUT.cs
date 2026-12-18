@@ -243,6 +243,12 @@ namespace Ephemera.NBagOfTricks.PNUT
 
         /// <summary>Report visual marker.</summary>
         const string INFO = ">";
+
+        /// <summary>Default.</summary>
+        const string UNKNOWN_FILE = "???";
+
+        /// <summary>Default.</summary>
+        const int UNKNOWN_LINE = -1;
         #endregion
 
         #region Internal Properties
@@ -338,7 +344,7 @@ namespace Ephemera.NBagOfTricks.PNUT
         }
         #endregion
 
-        #region Test Suite Callable Functions
+        #region Test Suite Meta Functions
         /// <summary>
         /// Toggle the fatal bail out mechanism.
         /// </summary>
@@ -370,16 +376,11 @@ namespace Ephemera.NBagOfTricks.PNUT
         {
             RecordProperty(name, value is null ? "" : value.ToString()!);
         }
+        #endregion
 
-        /// <summary>
-        /// General purpose assert. Step fails if condition is false.
-        /// </summary>
-        /// <param name="condition"></param>
-        /// <param name="message"></param>
-        /// <param name="expr"></param>
-        /// <param name="file"></param>
-        /// <param name="line"></param>
-        /// <returns></returns>
+        #region Assert Functions
+        /// <summary>General purpose assert. Step fails if condition is false.</summary>
+        /// <returns>Pass</returns>
         public bool Assert(
             bool condition,
             string? message = null,
@@ -391,14 +392,256 @@ namespace Ephemera.NBagOfTricks.PNUT
             return condition;
         }
 
+        /// <summary>Checks whether the given condition is true.</summary>
+        /// <returns>Pass</returns>
+        protected bool AssertTrue(
+            bool condition,
+            [CallerFilePath] string file = UNKNOWN_FILE,
+            [CallerLineNumber] int line = UNKNOWN_LINE)
+        {
+            if (!condition)
+            {
+                RecordResult(false, $"condition should be true", file, line);
+                return false;
+            }
+            else
+            {
+                RecordResult(true, $"", file, line);
+                return true;
+            }
+        }
+
+        /// <summary>Checks whether the given condition is false.</summary>
+        /// <returns>Pass</returns>
+        protected bool AssertFalse(
+            bool condition,
+            [CallerFilePath] string file = UNKNOWN_FILE,
+            [CallerLineNumber] int line = UNKNOWN_LINE)
+        {
+            if (condition)
+            {
+                RecordResult(false, $"condition should be false", file, line);
+                return false;
+            }
+            else
+            {
+                RecordResult(true, $"", file, line);
+                return true;
+            }
+        }
+
+        /// <summary>Checks whether the arg is null.</summary>
+        /// <returns>Pass</returns>
+        protected bool AssertNull(
+            object? obj,
+            [CallerFilePath] string file = UNKNOWN_FILE,
+            [CallerLineNumber] int line = UNKNOWN_LINE)
+        {
+            if (obj is not null)
+            {
+                RecordResult(false, $"condition should be null", file, line);
+                return false;
+            }
+            else
+            {
+                RecordResult(true, $"", file, line);
+                return true;
+            }
+        }
+
+        /// <summary>Checks whether the arg is not null.</summary>
+        /// <returns>Pass</returns>
+        protected bool AssertNotNull(
+            object? obj,
+            [CallerFilePath] string file = UNKNOWN_FILE,
+            [CallerLineNumber] int line = UNKNOWN_LINE)
+        {
+            if (obj is null)
+            {
+                RecordResult(false, $"condition should not be null", file, line);
+                return false;
+            }
+            else
+            {
+                RecordResult(true, $"", file, line);
+                return true;
+            }
+        }
+
+        /// <summary>Checks whether the first argument is equal to the second.</summary>
+        /// <returns>Pass</returns>
+        protected bool AssertEqual<T>(
+            T value1,
+            T value2,
+            [CallerFilePath] string file = UNKNOWN_FILE,
+            [CallerLineNumber] int line = UNKNOWN_LINE)
+            where T : IComparable
+        {
+            if (value1.CompareTo(value2) != 0)
+            {
+                RecordResult(false, $"[{value1}] should be [{value2}]", file, line);
+                return false;
+            }
+            else
+            {
+                RecordResult(true, $"", file, line);
+                return true;
+            }
+        }
+
+        /// <summary>Checks whether the first argument is not equal to the second.</summary>
+        /// <returns>Pass</returns>
+        protected bool AssertNotEqual<T>(
+            T value1,
+            T value2,
+            [CallerFilePath] string file = UNKNOWN_FILE,
+            [CallerLineNumber] int line = UNKNOWN_LINE)
+            where T : IComparable
+        {
+            if (value1.CompareTo(value2) == 0)
+            {
+                RecordResult(false, $"should not be [{value2}]", file, line);
+                return false;
+            }
+            else
+            {
+                RecordResult(true, $"", file, line);
+                return true;
+            }
+        }
+
+        /// <summary>Checks whether the first argument is less than the second.</summary>
+        /// <returns>Pass</returns>
+        protected bool AssertLess<T>(
+            T value1,
+            T value2,
+            [CallerFilePath] string file = UNKNOWN_FILE,
+            [CallerLineNumber] int line = UNKNOWN_LINE)
+            where T : IComparable
+        {
+            if (value1.CompareTo(value2) >= 0)
+            {
+                RecordResult(false, $"[{value1}] should be less than [{value2}]", file, line);
+                return false;
+            }
+            else
+            {
+                RecordResult(true, $"", file, line);
+                return true;
+            }
+        }
+
+        /// <summary>Checks whether the first argument is less than or equal to the second.</summary>
+        /// <returns>Pass</returns>
+        protected bool AssertLessOrEqual<T>(
+            T value1,
+            T value2,
+            [CallerFilePath] string file = UNKNOWN_FILE,
+            [CallerLineNumber] int line = UNKNOWN_LINE)
+            where T : IComparable
+        {
+            if (value1.CompareTo(value2) > 0)
+            {
+                RecordResult(false, $"[{value1}] should be less than or equal to [{value2}]", file, line);
+                return false;
+            }
+            else
+            {
+                RecordResult(true, $"", file, line);
+                return true;
+            }
+        }
+
+        /// <summary>Checks whether the first argument is greater than the second.</summary>
+        /// <returns>Pass</returns>
+        protected bool AssertGreater<T>(
+            T value1,
+            T value2,
+            [CallerFilePath] string file = UNKNOWN_FILE,
+            [CallerLineNumber] int line = UNKNOWN_LINE)
+            where T : IComparable
+        {
+            if (value1.CompareTo(value2) <= 0)
+            {
+                RecordResult(false, $"[{value1}] should be greater than [{value2}]", file, line);
+                return false;
+            }
+            else
+            {
+                RecordResult(true, $"", file, line);
+                return true;
+            }
+        }
+
+        /// <summary>Checks whether the first argument is greater than or equal to the second.</summary>
+        /// <returns>Pass</returns>
+        protected bool AssertGreaterOrEqual<T>(
+            T value1,
+            T value2,
+            [CallerFilePath] string file = UNKNOWN_FILE,
+            [CallerLineNumber] int line = UNKNOWN_LINE)
+            where T : IComparable
+        {
+            if (value1.CompareTo(value2) < 0)
+            {
+                RecordResult(false, $"[{value1}] should be greater than or equal to [{value2}]", file, line);
+                return false;
+            }
+            else
+            {
+                RecordResult(true, $"", file, line);
+                return true;
+            }
+        }
+
         /// <summary>
-        /// Does the Action code throw?
+        /// Checks whether the first argument is within the given tolerance from the second argument.
+        /// This is useful for comparing floating point values.
         /// </summary>
-        /// <param name="exType"></param>
-        /// <param name="act"></param>
-        /// <param name="message"></param>
-        /// <param name="file"></param>
-        /// <param name="line"></param>
+        /// <returns>Pass</returns>
+        protected bool AssertClose(
+            double value1,double value2,
+            double tolerance,
+            [CallerFilePath] string file = UNKNOWN_FILE,
+            [CallerLineNumber] int line = UNKNOWN_LINE)
+        {
+            if (Math.Abs(value1 - value2) > tolerance)
+            {
+                RecordResult(false, $"[{value1}] not close enough to [{value2}]", file, line);
+                return false;
+            }
+            else
+            {
+                RecordResult(true, $"", file, line);
+                return true;
+            }
+        }
+        #endregion
+
+        #region Strings
+        /// <summary>Check for part of a string.</summary>
+        /// <returns>Pass</returns>
+        protected bool AssertStringContains(
+            string value1,
+            string value2,
+            [CallerFilePath] string file = UNKNOWN_FILE,
+            [CallerLineNumber] int line = UNKNOWN_LINE)
+        {
+            if (value1.Contains(value2))
+            {
+                RecordResult(true, $"", file, line);
+                return true;
+            }
+            else
+            {
+                RecordResult(false, $"[{value1}] does not contain [{value2}]", file, line);
+                return false;
+            }
+        }
+        #endregion
+
+        #region Exceptions
+        /// <summary>Does the Action throw?</summary>
         /// <returns>Thrown exception for examination or null if no throw.</returns>
         protected Exception? Throws(
             Type exType,
@@ -423,13 +666,7 @@ namespace Ephemera.NBagOfTricks.PNUT
             return exThrown;
         }
 
-        /// <summary>
-        /// Does the Action code not throw?
-        /// </summary>
-        /// <param name="act"></param>
-        /// <param name="message"></param>
-        /// <param name="file"></param>
-        /// <param name="line"></param>
+        /// <summary>Does the Action not throw?</summary>
         /// <returns>Thrown exception for examination or null if no throw.</returns>
         protected Exception? ThrowsNot(
             Action act,

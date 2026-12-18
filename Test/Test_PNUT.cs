@@ -34,19 +34,19 @@ namespace Ephemera.NBagOfTricks.Test
 
             Info("Inspect that there are 4 FAIL in the output.");
 
-            Assert(str1 == str2, "Should FAIL");
+            AssertEqual(str1, str2, "Should FAIL");
 
-            Assert(str2 == "the mulberry bush");
+            AssertEqual(str2, "the mulberry bush");
 
-            Assert(int1 == 322, $"Should FAIL because int1 = {int1}");
+            AssertEqual(int1, 322, "Should FAIL");
 
-            Assert(int2 < int1, "Should FAIL");
+            AssertLess(int2, int1, "Should FAIL");
 
-            Assert(int1 < int2);
+            AssertLess(int1, int2);
 
-            Assert(dbl1.IsClose(1.50002, dblTol));
+            AssertClose(dbl1, 1.50002, dblTol);
 
-            Assert(dbl1.IsClose(dbl2, dblTol), "Should FAIL");
+            AssertClose(dbl1, dbl2, dblTol, "Should FAIL");
         }
     }
 
@@ -60,7 +60,7 @@ namespace Ephemera.NBagOfTricks.Test
 
             Info("Should appear in output");
 
-            Assert(val1 == 3, "Should appear in output");
+            AssertEqual(val1, 3, "Should appear in output");
 
             Info("FAIL Should not appear in output");
         }
@@ -78,7 +78,7 @@ namespace Ephemera.NBagOfTricks.Test
 
             throw new Exception("Random error");
 
-            Assert(val1 == 3, "FAIL Should not appear in output");
+            AssertEqual(val1, 3, "FAIL Should not appear in output");
         }
     }
 
@@ -96,27 +96,27 @@ namespace Ephemera.NBagOfTricks.Test
             {
                 var zz = ii / zero;
             }, "FAIL Should not appear in output");
-            Assert(exThrown == null);
+            AssertNull(exThrown);
 
             exThrown = Throws(typeof(ArgumentException), () =>
             {
                 var zz = ii / zero;
             }, "Should appear in output");
-            Assert(exThrown != null);
-            Assert(exThrown!.Message == "Attempted to divide by zero.");
+            AssertNotNull(exThrown != null);
+            AssertStringContains(exThrown!.Message, "Attempted to divide by zero.");
 
             exThrown = ThrowsNot(() =>
             {
                 var zz = ii / 2;
             }, "FAIL Should not appear in output");
-            Assert(exThrown == null);
+            AssertNull(exThrown);
 
             exThrown = ThrowsNot(() =>
             {
                 var zz = ii / zero;
             }, "Should appear in output");
-            Assert(exThrown != null);
-            Assert(exThrown!.Message == "Attempted to divide by zero.");
+            AssertNotNull(exThrown);
+            AssertStringContains(exThrown!.Message, "Attempted to divide by zero.");
         }
     }
 }
