@@ -57,16 +57,16 @@ public class PNUT_ONE : TestSuite
         string str1 = "round and round";
         string str2 = "the mulberry bush";
 
-        UT_INFO("Suite tests core functions.");
+        Info("Suite tests core functions.");
 
-        // Should fail on UT_STR_EQUAL.
-        UT_EQUAL(str1, str2);
+        // Should fail.
+        AssertEqual(str1, str2);
 
-        // Should pass on UT_STR_EQUAL.
-        UT_EQUAL(str2, "the mulberry bush");
+        // Should pass.
+        AssertStringContains(str2, "the mulberry bush");
 
-        // Should fail on UT_NOT_EQUAL.
-        UT_NOT_EQUAL(int1, 321);
+        // Should fail.
+        AssertNotEqual(int1, 321);
     }
 }
 ```
