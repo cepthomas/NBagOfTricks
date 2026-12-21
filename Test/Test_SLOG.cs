@@ -1,123 +1,119 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.IO;
-using System.Diagnostics;
 using System.Threading;
 using Ephemera.NBagOfTricks;
 using Ephemera.NBagOfTricks.PNUT;
 
+namespace Ephemera.NBagOfTricks.Test;
 
-namespace Ephemera.NBagOfTricks.Test
+public class SLOG_BASIC : TestSuite
 {
-    public class SLOG_BASIC : TestSuite
+    readonly Logger _logger1 = LogManager.CreateLogger("TestLogger1");
+    readonly Logger _logger2 = LogManager.CreateLogger("TestLogger2");
+    readonly List<string> _cbText = [];
+
+    public override void RunSuite()
     {
-        readonly Logger _logger1 = LogManager.CreateLogger("TestLogger1");
-        readonly Logger _logger2 = LogManager.CreateLogger("TestLogger2");
-        readonly List<string> _cbText = [];
+        Info("Test slog.");
 
-        public override void RunSuite()
+        _cbText.Clear();
+        File.Delete(Program.SlogFile);
+        LogManager.MinLevelFile = LogLevel.Debug;
+        LogManager.MinLevelNotif = LogLevel.Debug;
+        LogManager.LogMessage += LogManager_LogMessage;
+        LogManager.Run(Program.SlogFile, 1000);
+
+        _logger1.Info("11111 file:Y cb:Y");
+        Thread.Sleep(123);
+        _logger2.Debug("22222 file:Y cb:N");
+        Thread.Sleep(123);
+        LogManager.Flush();
+        _logger1.Trace("33333 file:N cb:N");
+        Thread.Sleep(123);
+
+        // Force exception.
+        try
         {
-            Info("Test slog.");
-
-            _cbText.Clear();
-            File.Delete(Program.SlogFile);
-            LogManager.MinLevelFile = LogLevel.Debug;
-            LogManager.MinLevelNotif = LogLevel.Debug;
-            LogManager.LogMessage += LogManager_LogMessage;
-            LogManager.Run(Program.SlogFile, 1000);
-
-            _logger1.Info("11111 file:Y cb:Y");
-            Thread.Sleep(123);
-            _logger2.Debug("22222 file:Y cb:N");
-            Thread.Sleep(123);
-            LogManager.Flush();
-            _logger1.Trace("33333 file:N cb:N");
-            Thread.Sleep(123);
-
-            // Force exception.
-            try
-            {
-                int x = 0;
-                int y = 100 / x;
-            }
-            catch (Exception ex)
-            {
-                _logger2.Exception(ex, "44444 file:Y cb:Y");
-            }
-
-            //////////
-            LogManager.Flush();
-            LogManager.MinLevelNotif = LogLevel.Trace;
-            _logger1.Trace("55555 file:N cb:Y");
-
-            //////////
-            LogManager.Flush();
-            LogManager.Stop();
-
-            ////////// Look at what we have.
-            Assert(_cbText.Count == 5);
-            Assert(_cbText[0].Contains("11111"));
-            Assert(_cbText[1].Contains("22222"));
-            Assert(_cbText[2].Contains("Attempted to divide by zero"));
-            Assert(_cbText[3].Contains("Test_SLOG.cs:line 43"));
-            Assert(_cbText[4].Contains("55555"));
-
-            var ftext = File.ReadAllLines(Program.SlogFile);
-            Assert(ftext.Length == 5);
+            int x = 0;
+            int y = 100 / x;
+        }
+        catch (Exception ex)
+        {
+            _logger2.Exception(ex, "44444 file:Y cb:Y");
         }
 
-        void LogManager_LogMessage(object? sender, LogMessageEventArgs e)
-        {
-            _cbText.Add(e.Message);
-        }
+        //////////
+        LogManager.Flush();
+        LogManager.MinLevelNotif = LogLevel.Trace;
+        _logger1.Trace("55555 file:N cb:Y");
+
+        //////////
+        LogManager.Flush();
+        LogManager.Stop();
+
+        ////////// Look at what we have.
+        Assert(_cbText.Count == 5);
+        Assert(_cbText[0].Contains("11111"));
+        Assert(_cbText[1].Contains("22222"));
+        Assert(_cbText[2].Contains("Attempted to divide by zero"));
+        Assert(_cbText[3].Contains("Test_SLOG.cs:line 43"));
+        Assert(_cbText[4].Contains("55555"));
+
+        var ftext = File.ReadAllLines(Program.SlogFile);
+        Assert(ftext.Length == 5);
     }
 
-    public class SLOG_EXC : TestSuite
+    void LogManager_LogMessage(object? sender, LogMessageEventArgs e)
     {
-        readonly Logger _logger8 = LogManager.CreateLogger("TestLogger8");
+        _cbText.Add(e.Message);
+    }
+}
 
-        public override void RunSuite()
+public class SLOG_EXC : TestSuite
+{
+    readonly Logger _logger8 = LogManager.CreateLogger("TestLogger8");
+
+    public override void RunSuite()
+    {
+        Info("Test exception.");
+
+        LogManager.MinLevelFile = LogLevel.Debug;
+        LogManager.MinLevelNotif = LogLevel.Debug;
+        LogManager.Run(Program.SlogFile, 1000);
+
+        try
         {
-            Info("Test exception.");
-
-            LogManager.MinLevelFile = LogLevel.Debug;
-            LogManager.MinLevelNotif = LogLevel.Debug;
-            LogManager.Run(Program.SlogFile, 1000);
-
-            try
-            {
-                throw new Exception("");
-            }
-            catch (Exception ex)
-            {
-                _logger8.Exception(ex, "ABC");
-            }
+            throw new Exception("");
+        }
+        catch (Exception ex)
+        {
+            _logger8.Exception(ex, "ABC");
         }
     }
+}
 
-    public class SLOG_FLUSH : TestSuite
+public class SLOG_FLUSH : TestSuite
+{
+    readonly Logger _logger9 = LogManager.CreateLogger("TestLogger9");
+
+    public override void RunSuite()
     {
-        readonly Logger _logger9 = LogManager.CreateLogger("TestLogger9");
+        Info("Test flush.");
 
-        public override void RunSuite()
+        LogManager.MinLevelFile = LogLevel.Debug;
+        LogManager.MinLevelNotif = LogLevel.Debug;
+        LogManager.Run(Program.SlogFile, 1000);
+
+        for (int i = 0; i < 50; i++)
         {
-            Info("Test flush.");
-
-            LogManager.MinLevelFile = LogLevel.Debug;
-            LogManager.MinLevelNotif = LogLevel.Debug;
-            LogManager.Run(Program.SlogFile, 1000);
-
-            for (int i = 0; i < 50; i++)
+            _logger9.Info($"Entry{i}");
+            if (i == 25)
             {
-                _logger9.Info($"Entry{i}");
-                if (i == 25)
-                {
-                    LogManager.Flush();
-                }
+                LogManager.Flush();
             }
-            LogManager.Flush();
         }
+        LogManager.Flush();
     }
 }

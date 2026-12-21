@@ -5,234 +5,232 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+namespace Ephemera.NBagOfTricks;
 
-namespace Ephemera.NBagOfTricks
+/// <summary>General purpose storage for things using a two part key.</summary>
+[Serializable]
+public class Bag
 {
-    /// <summary>General purpose storage for things using a two part key.</summary>
-    [Serializable]
-    public class Bag
+    /// <summary>How to serialize.</summary> 
+    static JsonSerializerOptions _serOpts = new() { WriteIndented = true, AllowTrailingCommas = true };
+
+    /// <summary>The file name.</summary> 
+    [JsonIgnore]
+    string FileName { get; set; } = "";
+
+    /// <summary>Misc dynamic values that we want to persist. Needs to be public so serializer can see it.</summary>
+    public Dictionary<string, object> Values { get; set; } = [];
+
+    /// <summary>Is this bag ok?</summary>
+    [JsonIgnore]
+    public bool Valid { get; set; } = false;
+
+    /// <summary>
+    /// Reset everything.
+    /// </summary>
+    public void Clear()
     {
-        /// <summary>How to serialize.</summary> 
-        static JsonSerializerOptions _serOpts = new() { WriteIndented = true, AllowTrailingCommas = true };
-
-        /// <summary>The file name.</summary> 
-        [JsonIgnore]
-        string FileName { get; set; } = "";
-
-        /// <summary>Misc dynamic values that we want to persist. Needs to be public so serializer can see it.</summary>
-        public Dictionary<string, object> Values { get; set; } = [];
-
-        /// <summary>Is this bag ok?</summary>
-        [JsonIgnore]
-        public bool Valid { get; set; } = false;
-
-        /// <summary>
-        /// Reset everything.
-        /// </summary>
-        public void Clear()
-        {
-            Values.Clear();
-        }
-
-        /// <summary>
-        /// Lazy helper.
-        /// </summary>
-        /// <param name="owner"></param>
-        /// <param name="valname"></param>
-        /// <param name="defval"></param>
-        /// <returns>The value or default if not in the collection.</returns>
-        public double GetDouble(string owner, string valname, double defval)
-        {
-            double ret = double.NaN;
-
-            string key = MakeKey(owner, valname);
-            if (Values.TryGetValue(key, out object? value))
-            {
-                var val = (JsonElement)value;
-                if (val.ValueKind == JsonValueKind.Number)
-                {
-                    ret = val.GetDouble();
-                }
-            }
-            else
-            {
-                ret = defval;
-            }
-
-            return ret;
-        }
-
-        /// <summary>
-        /// Lazy helper.
-        /// </summary>
-        /// <param name="owner"></param>
-        /// <param name="valname"></param>
-        /// <param name="defval"></param>
-        /// <returns>The value or default if not in the collection.</returns>
-        public int GetInteger(string owner, string valname, int defval)
-        {
-            int ret = int.MinValue;
-
-            string key = MakeKey(owner, valname);
-            if (Values.TryGetValue(key, out object? value))
-            {
-                var val = (JsonElement)value;
-                if (val.ValueKind == JsonValueKind.Number)
-                {
-                    var d = val.GetDouble();
-                    ret = (int)d;
-                }
-            }
-            else
-            {
-                ret = defval;
-            }
-
-            return ret;
-        }
-
-        /// <summary>
-        /// Lazy helper.
-        /// </summary>
-        /// <param name="owner"></param>
-        /// <param name="valname"></param>
-        /// <param name="defval"></param>
-        /// <returns>The value or default if not in the collection.</returns>
-        public string GetString(string owner, string valname, string defval)
-        {
-            string ret;
-
-            string key = MakeKey(owner, valname);
-            if (Values.TryGetValue(key, out object? value))
-            {
-                var val = (JsonElement)value;
-                if (val.ValueKind == JsonValueKind.String)
-                {
-                    ret = val.GetString()!;
-                }
-                else
-                {
-                    ret = val.ToString()!;
-                }
-            }
-            else
-            {
-                ret = defval;
-            }
-
-            return ret;
-        }
-
-        /// <summary>
-        /// Lazy helper.
-        /// </summary>
-        /// <param name="owner"></param>
-        /// <param name="valname"></param>
-        /// <param name="value"></param>
-        public void SetValue(string owner, string valname, object value)
-        {
-            string key = MakeKey(owner, valname);
-            Values[key] = value;
-        }
-
-        /// <summary>
-        /// Common key maker.
-        /// </summary>
-        /// <param name="owner"></param>
-        /// <param name="valname"></param>
-        /// <returns></returns>
-        string MakeKey(string owner, string valname)
-        {
-            return owner + "." + valname;
-        }
-
-        #region Persistence
-        /// <summary>
-        /// Save to json file.
-        /// </summary>
-        public void Save()
-        {
-            if (Valid)
-            {
-                string json = JsonSerializer.Serialize(this, _serOpts);
-                File.WriteAllText(FileName, json);
-            }
-        }
-
-        /// <summary>
-        /// Create from json file.
-        /// </summary>
-        public static Bag Load(string fn)
-        {
-            Bag bag = new();
-
-            if (File.Exists(fn))
-            {
-                string json = File.ReadAllText(fn);
-                var jpc = JsonSerializer.Deserialize<Bag>(json, _serOpts);
-
-                if (jpc is not null)
-                {
-                    bag = jpc;
-                    bag.FileName = fn;
-                    bag.Valid = true;
-                }
-            }
-            else
-            {
-                // Doesn't exist, create a new one.
-                bag = new()
-                {
-                    FileName = fn,
-                    Valid = true
-                };
-            }
-
-            return bag;
-        }
-        #endregion
+        Values.Clear();
     }
 
-    /// <summary>Both ways luts.</summary>
-    public class BiLut(bool throwOnError = false)
+    /// <summary>
+    /// Lazy helper.
+    /// </summary>
+    /// <param name="owner"></param>
+    /// <param name="valname"></param>
+    /// <param name="defval"></param>
+    /// <returns>The value or default if not in the collection.</returns>
+    public double GetDouble(string owner, string valname, double defval)
     {
-        readonly Dictionary<int, string> _lut1 = [];
-        readonly Dictionary<string, int> _lut2 = [];
-        readonly bool _throwOnError = throwOnError;
+        double ret = double.NaN;
 
-        /// <summary>How many.</summary>
-        public int Count { get { return _lut1.Count; } }
-
-        /// <summary>Iterate everything.</summary>
-        public IEnumerable<KeyValuePair<int, string>> Contents { get { return _lut1.AsEnumerable(); } }
-
-        /// <summary>Add entry.</summary>
-        /// <param name="id"></param>
-        /// <param name="name"></param>
-        public void Add(int id, string name)
+        string key = MakeKey(owner, valname);
+        if (Values.TryGetValue(key, out object? value))
         {
-            _lut1.Add(id, name);
-            _lut2.Add(name, id);
+            var val = (JsonElement)value;
+            if (val.ValueKind == JsonValueKind.Number)
+            {
+                ret = val.GetDouble();
+            }
+        }
+        else
+        {
+            ret = defval;
         }
 
-        /// <summary>Get name.</summary>
-        /// <param name="id"></param>
-        /// <returns>The name if valid else null or throw.</returns>
-        public string? GetName(int id)
+        return ret;
+    }
+
+    /// <summary>
+    /// Lazy helper.
+    /// </summary>
+    /// <param name="owner"></param>
+    /// <param name="valname"></param>
+    /// <param name="defval"></param>
+    /// <returns>The value or default if not in the collection.</returns>
+    public int GetInteger(string owner, string valname, int defval)
+    {
+        int ret = int.MinValue;
+
+        string key = MakeKey(owner, valname);
+        if (Values.TryGetValue(key, out object? value))
         {
-            if (_lut1.TryGetValue(id, out var name)) { return name; }
-            else if (!_throwOnError) { return null; }
-            else { throw new ArgumentException($"Invalid id:{id}"); }
+            var val = (JsonElement)value;
+            if (val.ValueKind == JsonValueKind.Number)
+            {
+                var d = val.GetDouble();
+                ret = (int)d;
+            }
+        }
+        else
+        {
+            ret = defval;
         }
 
-        /// <summary>Get id.</summary>
-        /// <param name="name"></param>
-        /// <returns>The id if valid else null or throw.</returns>
-        public int? GetId(string name)
+        return ret;
+    }
+
+    /// <summary>
+    /// Lazy helper.
+    /// </summary>
+    /// <param name="owner"></param>
+    /// <param name="valname"></param>
+    /// <param name="defval"></param>
+    /// <returns>The value or default if not in the collection.</returns>
+    public string GetString(string owner, string valname, string defval)
+    {
+        string ret;
+
+        string key = MakeKey(owner, valname);
+        if (Values.TryGetValue(key, out object? value))
         {
-            if (_lut2.TryGetValue(name, out var id)) { return id; }
-            else if (!_throwOnError) { return null; }
-            else { throw new ArgumentException($"Invalid name:{name}"); }
+            var val = (JsonElement)value;
+            if (val.ValueKind == JsonValueKind.String)
+            {
+                ret = val.GetString()!;
+            }
+            else
+            {
+                ret = val.ToString()!;
+            }
         }
+        else
+        {
+            ret = defval;
+        }
+
+        return ret;
+    }
+
+    /// <summary>
+    /// Lazy helper.
+    /// </summary>
+    /// <param name="owner"></param>
+    /// <param name="valname"></param>
+    /// <param name="value"></param>
+    public void SetValue(string owner, string valname, object value)
+    {
+        string key = MakeKey(owner, valname);
+        Values[key] = value;
+    }
+
+    /// <summary>
+    /// Common key maker.
+    /// </summary>
+    /// <param name="owner"></param>
+    /// <param name="valname"></param>
+    /// <returns></returns>
+    string MakeKey(string owner, string valname)
+    {
+        return owner + "." + valname;
+    }
+
+    #region Persistence
+    /// <summary>
+    /// Save to json file.
+    /// </summary>
+    public void Save()
+    {
+        if (Valid)
+        {
+            string json = JsonSerializer.Serialize(this, _serOpts);
+            File.WriteAllText(FileName, json);
+        }
+    }
+
+    /// <summary>
+    /// Create from json file.
+    /// </summary>
+    public static Bag Load(string fn)
+    {
+        Bag bag = new();
+
+        if (File.Exists(fn))
+        {
+            string json = File.ReadAllText(fn);
+            var jpc = JsonSerializer.Deserialize<Bag>(json, _serOpts);
+
+            if (jpc is not null)
+            {
+                bag = jpc;
+                bag.FileName = fn;
+                bag.Valid = true;
+            }
+        }
+        else
+        {
+            // Doesn't exist, create a new one.
+            bag = new()
+            {
+                FileName = fn,
+                Valid = true
+            };
+        }
+
+        return bag;
+    }
+    #endregion
+}
+
+/// <summary>Both ways luts.</summary>
+public class BiLut(bool throwOnError = false)
+{
+    readonly Dictionary<int, string> _lut1 = [];
+    readonly Dictionary<string, int> _lut2 = [];
+    readonly bool _throwOnError = throwOnError;
+
+    /// <summary>How many.</summary>
+    public int Count { get { return _lut1.Count; } }
+
+    /// <summary>Iterate everything.</summary>
+    public IEnumerable<KeyValuePair<int, string>> Contents { get { return _lut1.AsEnumerable(); } }
+
+    /// <summary>Add entry.</summary>
+    /// <param name="id"></param>
+    /// <param name="name"></param>
+    public void Add(int id, string name)
+    {
+        _lut1.Add(id, name);
+        _lut2.Add(name, id);
+    }
+
+    /// <summary>Get name.</summary>
+    /// <param name="id"></param>
+    /// <returns>The name if valid else null or throw.</returns>
+    public string? GetName(int id)
+    {
+        if (_lut1.TryGetValue(id, out var name)) { return name; }
+        else if (!_throwOnError) { return null; }
+        else { throw new ArgumentException($"Invalid id:{id}"); }
+    }
+
+    /// <summary>Get id.</summary>
+    /// <param name="name"></param>
+    /// <returns>The id if valid else null or throw.</returns>
+    public int? GetId(string name)
+    {
+        if (_lut2.TryGetValue(name, out var id)) { return id; }
+        else if (!_throwOnError) { return null; }
+        else { throw new ArgumentException($"Invalid name:{name}"); }
     }
 }

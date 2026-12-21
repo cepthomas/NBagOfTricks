@@ -14,29 +14,27 @@ using System.Drawing.Imaging;
 using Ephemera.NBagOfTricks;
 using Ephemera.NBagOfTricks.PNUT;
 
+namespace Ephemera.NBagOfTricks.Test;
 
-namespace Ephemera.NBagOfTricks.Test
+public class INI_MAIN : TestSuite
 {
-    public class INI_MAIN : TestSuite
+    public override void RunSuite()
     {
-        public override void RunSuite()
+        Info("Test ini reader.");
+
+        var irdr = new IniReader();
+        irdr.ParseFile(Path.Join(Program.InputDir, "valid.ini"));
+        var sections = irdr.GetSectionNames();
+        Assert(sections.Count == 6);
+
+        Assert(irdr.GetValues("test123").Count == 5);
+        Assert(irdr.GetValues("Some lists").Count == 2);
+
+        Throws(typeof(InvalidOperationException), () =>
         {
-            Info("Test ini reader.");
+            irdr.GetValues("not here lists");
+        });
 
-            var irdr = new IniReader();
-            irdr.ParseFile(Path.Join(Program.InputDir, "valid.ini"));
-            var sections = irdr.GetSectionNames();
-            Assert(sections.Count == 6);
-
-            Assert(irdr.GetValues("test123").Count == 5);
-            Assert(irdr.GetValues("Some lists").Count == 2);
-
-            Throws(typeof(InvalidOperationException), () =>
-            {
-                irdr.GetValues("not here lists");
-            });
-
-            // TODO more tests.
-        }
+        // TODO more tests.
     }
 }
