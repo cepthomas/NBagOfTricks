@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 
 namespace Ephemera.NBagOfTricks;
 
@@ -69,7 +70,7 @@ public static class MathUtils
     }
 
     /// <summary>
-    /// Compare two doubles "close enough".
+    /// Compare two floats "close enough".
     /// </summary>
     public static bool IsClose(this float t1, float t2, float tol = 0.000001f)
     {
@@ -113,35 +114,7 @@ public static class MathUtils
     /// <param name="start2">Inclusive</param>
     /// <param name="stop2">Range</param>
     /// <returns></returns>
-    public static float Map(float val, float start1, float stop1, float start2, float stop2)
-    {
-        return start2 + (stop2 - start2) * (val - start1) / (stop1 - start1);
-    }
-
-    /// <summary>
-    /// Remap a value to new coordinates.
-    /// </summary>
-    /// <param name="val">To remap</param>
-    /// <param name="start1">Inclusive</param>
-    /// <param name="stop1">Range</param>
-    /// <param name="start2">Inclusive</param>
-    /// <param name="stop2">Range</param>
-    /// <returns></returns>
-    public static double Map(double val, double start1, double stop1, double start2, double stop2)
-    {
-        return start2 + (stop2 - start2) * (val - start1) / (stop1 - start1);
-    }
-
-    /// <summary>
-    /// Remap a value to new coordinates.
-    /// </summary>
-    /// <param name="val">To remap</param>
-    /// <param name="start1">Inclusive</param>
-    /// <param name="stop1">Range</param>
-    /// <param name="start2">Inclusive</param>
-    /// <param name="stop2">Range</param>
-    /// <returns></returns>
-    public static int Map(int val, int start1, int stop1, int start2, int stop2)
+    public static T Map<T>(T val, T start1, T stop1, T start2, T stop2) where T : INumber<T>
     {
         return start2 + (stop2 - start2) * (val - start1) / (stop1 - start1);
     }
@@ -194,7 +167,8 @@ public static class MathUtils
     }
 
     /// <summary>
-    /// The root mean square value of a quantity is the square root of the mean value of the squared values of the quantity taken over an interval.
+    /// The root mean square value of a quantity is the square root of the mean value of
+    /// the squared values of the quantity taken over an interval.
     /// </summary>
     /// <param name="inputArray"></param>
     /// <returns></returns>
@@ -229,7 +203,7 @@ public static class MathUtils
     }
 
     /// <summary>
-    /// Bounds limits a value.
+    /// Bounds limits a fp value.
     /// </summary>
     /// <param name="val">To constrain</param>
     /// <param name="min">Inclusive</param>
@@ -243,13 +217,13 @@ public static class MathUtils
     }
 
     /// <summary>
-    /// Bounds limits a value.
+    /// Bounds limits a fp value.
     /// </summary>
     /// <param name="val">To constrain</param>
     /// <param name="min">Inclusive</param>
     /// <param name="max">Exclusive</param>
     /// <returns></returns>
-    public static int Constrain(int val, int min, int max)
+    public static float Constrain(float val, float min, float max)
     {
         val = Math.Max(val, min);
         val = Math.Min(val, max);
@@ -269,6 +243,35 @@ public static class MathUtils
         double rval = Constrain(val, min, max);
         rval = (int)Math.Round(rval / resolution) * resolution;
         return rval;
+    }
+
+    /// <summary>
+    /// Ensure integral multiple of resolution, GTE min, LTE max.
+    /// </summary>
+    /// <param name="val"></param>
+    /// <param name="min"></param>
+    /// <param name="max"></param>
+    /// <param name="resolution"></param>
+    /// <returns></returns>
+    public static float Constrain(float val, float min, float max, float resolution)
+    {
+        float rval = Constrain(val, min, max);
+        rval = (int)Math.Round(rval / resolution) * resolution;
+        return rval;
+    }
+
+    /// <summary>
+    /// Bounds limits integer value.
+    /// </summary>
+    /// <param name="val">To constrain</param>
+    /// <param name="min">Inclusive</param>
+    /// <param name="max">Exclusive</param>
+    /// <returns></returns>
+    public static int Constrain(int val, int min, int max)
+    {
+        val = Math.Max(val, min);
+        val = Math.Min(val, max);
+        return val;
     }
 
     /// <summary>
@@ -326,5 +329,4 @@ public static class MathUtils
         }
         return res;
     }
-
 }
